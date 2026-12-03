@@ -107,6 +107,13 @@
   outline: none;
 }
 
+.doneRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+
 .resultHead {
   display: flex;
   align-items: center;
