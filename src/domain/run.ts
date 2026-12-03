@@ -283,7 +283,8 @@ export function runFlow(
     id: opts.id,
     flowId: flow.id,
     at: opts.at,
-    ms: 180 + path.length * 95 + agentCalls * 1300,
+    // Plausible timing: each step costs a little, the agent costs most, and longer input takes longer to read.
+    ms: 240 + path.length * 110 + agentCalls * (1100 + (JSON.stringify(input).length % 9) * 90),
     status,
     input: { ...input },
     log,
