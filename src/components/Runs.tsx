@@ -83,6 +83,7 @@ export function TestPanel({
   onRun,
   onClose,
   onOpenHistory,
+  onBack,
 }: {
   flow: Flow;
   run: Run | null;
@@ -90,6 +91,7 @@ export function TestPanel({
   onRun: (input: Record<string, string>) => void;
   onClose: () => void;
   onOpenHistory: (runId: string) => void;
+  onBack: () => void;
 }) {
   const samples = SAMPLES[flow.trigger.kind] ?? [];
   const outputs = TRIGGERS[flow.trigger.kind].outputs;
@@ -207,6 +209,14 @@ export function TestPanel({
                 </button>
               </div>
               <LogTree entries={run.log} />
+              <div className={s.doneRow}>
+                <button type="button" className="btn" onClick={onBack}>
+                  Back to editing
+                </button>
+                <button type="button" className="btn btn-ghost" onClick={() => onRun(input)}>
+                  <Icon name="retry" size={15} /> Run again
+                </button>
+              </div>
             </div>
           )}
         </div>

@@ -102,6 +102,12 @@ export function App() {
     setReplay(null);
   }, []);
 
+  /** Leaves test mode: clears the run from the canvas and closes the Test panel. */
+  const exitTest = useCallback(() => {
+    stopReplay();
+    setPanel(null);
+  }, [stopReplay]);
+
   const edit = useCallback(
     (fn: (f: Flow) => Flow, key?: string, select?: string | null) => {
       stopReplay();
@@ -139,6 +145,8 @@ export function App() {
     play(runFlow(flow, input, { id: uid('r'), at: new Date().toISOString() }));
   };
 
+  const replayRef = useRef(false);
+  replayRef.current = replay !== null;
   const playing = replay !== null && replay.upto < replay.run.path.length;
   const marks = replay ? marksFor(replay.run, replay.upto) : null;
 
@@ -159,7 +167,12 @@ export function App() {
         e.preventDefault();
         stopReplay();
         dispatch({ type: 'redo' });
-      } else if (e.key === 'Escape' && panel && !e.defaultPrevented) {
+      } else if (
+        e.key === 'Escape' &&
+        !e.defaultPrevented &&
+        (panel || timer.current || replayRef.current)
+      ) {
+        stopReplay();
         setPanel(null);
         dispatch({ type: 'select', id: null });
       }
@@ -294,7 +307,7 @@ export function App() {
         </p>
       </aside>
 
-      <div className={s.main}>
+      <main className={s.main}>
         <header className={s.top}>
           <div className={s.titleRow}>
             <label className="sr-only" htmlFor="flow-picker">
@@ -380,7 +393,8 @@ export function App() {
               aria-pressed={panel === 'test'}
               onClick={() => {
                 dispatch({ type: 'tab', tab: 'build' });
-                setPanel(panel === 'test' ? null : 'test');
+                if (panel === 'test') exitTest();
+                else setPanel('test');
               }}
             >
               <Icon name="play" size={13} /> Test
@@ -392,6 +406,7 @@ export function App() {
               <input
                 type="checkbox"
                 role="switch"
+                aria-label="Automation on"
                 checked={flow.enabled}
                 onChange={() => dispatch({ type: 'toggle' })}
                 aria-describedby={errors.length && !flow.enabled ? 'switch-why' : undefined}
@@ -446,9 +461,9 @@ export function App() {
               )}
               {marks && !playing && (
                 <div className={s.check} data-level="run">
-                  <span>Showing the last test run on the canvas.</span>
-                  <button type="button" className="btn btn-sm btn-ghost" onClick={stopReplay}>
-                    Clear
+                  <span>Test run shown on the canvas</span>
+                  <button type="button" className="btn btn-sm btn-ghost" onClick={exitTest}>
+                    Back to editing
                   </button>
                 </div>
               )}
@@ -457,7 +472,11 @@ export function App() {
                 selected={selected}
                 issues={worst(issues)}
                 marks={marks}
-                onSelect={(id) => select(id)}
+                onSelect={(id) => {
+                  // Picking a step to edit leaves test mode.
+                  stopReplay();
+                  select(id);
+                }}
                 onAdd={(cid, index, kind) => {
                   const step = makeStep(kind);
                   edit(
@@ -499,16 +518,21 @@ export function App() {
           )}
 
           {showPanel && (
-            <aside className={s.panel} aria-label={panel === 'test' ? 'Test' : 'Step settings'}>
+            <aside
+              className={s.panel}
+              data-mode={panel === 'test' ? 'test' : 'settings'}
+              aria-label={panel === 'test' ? 'Test' : 'Step settings'}
+            >
               {panel === 'test' ? (
                 <TestPanel
                   flow={flow}
                   run={testRun?.flowId === flow.id ? testRun : null}
                   playing={playing}
                   onRun={runTest}
-                  onClose={() => setPanel(null)}
+                  onClose={exitTest}
+                  onBack={exitTest}
                   onOpenHistory={(id) => {
-                    setPanel(null);
+                    exitTest();
                     dispatch({ type: 'tab', tab: 'history', openRun: id });
                   }}
                 />
@@ -529,7 +553,7 @@ export function App() {
             </aside>
           )}
         </div>
-      </div>
+      </main>
 
       <div className={s.toast} role="status" aria-live="polite">
         {state.notice && (

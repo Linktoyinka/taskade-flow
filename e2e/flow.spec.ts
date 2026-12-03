@@ -20,6 +20,32 @@ test('a test run takes the urgent path and lands in History', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Brightline' })).toBeVisible();
 });
 
+test('after a test run, Back to editing clears the run and opens the editor again', async ({
+  page,
+}, testInfo) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Test', exact: true }).click();
+  await page.getByRole('button', { name: 'Run test' }).click();
+  const panel = page.getByRole('complementary', { name: 'Test' });
+  await expect(panel.getByText('Took path "Urgent".')).toBeVisible();
+  await expect(page.getByText('Test run shown on the canvas')).toBeVisible();
+
+  await panel.getByRole('button', { name: 'Back to editing' }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByText('Test run shown on the canvas')).toHaveCount(0);
+
+  // On a phone the Test sheet covers the canvas, so this part is for wider screens.
+  if (testInfo.project.name === 'mobile') return;
+
+  // Clicking a step during a shown run also returns to editing.
+  await page.getByRole('button', { name: 'Test', exact: true }).click();
+  await page.getByRole('button', { name: 'Run test' }).click();
+  await expect(page.getByText('Test run shown on the canvas')).toBeVisible();
+  await page.getByRole('button', { name: /^Send email/ }).click();
+  await expect(page.getByText('Test run shown on the canvas')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Send email' })).toBeVisible();
+});
+
 test('each sample request goes down its own path', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: 'Test', exact: true }).click();

@@ -307,10 +307,10 @@
 }
 
 .check[data-level='run'] {
-  top: auto;
-  bottom: 16px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
+  white-space: nowrap;
   background: var(--ink);
   color: #fff;
 }
@@ -323,7 +323,7 @@
   background: rgb(255 255 255 / 0.14);
 }
 
-.check + .check:not([data-level='run']) {
+.check + .check[data-level='run'] {
   top: 56px;
 }
 
@@ -422,6 +422,12 @@
   .panel > * {
     flex: 1;
     min-height: 0;
+  }
+
+  /* Shorter while testing, so the lit-up steps stay in view above it. */
+  .panel[data-mode='test'] {
+    max-height: 58vh;
+    max-height: 58dvh;
   }
 
   .toastInner {
