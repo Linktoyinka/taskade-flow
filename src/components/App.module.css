@@ -307,7 +307,8 @@
 }
 
 .check[data-level='run'] {
-  top: 12px;
+  top: auto;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
@@ -321,10 +322,6 @@
 
 .check[data-level='run'] button:hover {
   background: rgb(255 255 255 / 0.14);
-}
-
-.check + .check[data-level='run'] {
-  top: 56px;
 }
 
 .panel {
@@ -422,6 +419,16 @@
   .panel > * {
     flex: 1;
     min-height: 0;
+  }
+
+  /* The bottom sheet covers the canvas bottom, so the run banner moves to the top. */
+  .check[data-level='run'] {
+    top: 12px;
+    bottom: auto;
+  }
+
+  .check + .check[data-level='run'] {
+    top: 56px;
   }
 
   /* Shorter while testing, so the lit-up steps stay in view above it. */
